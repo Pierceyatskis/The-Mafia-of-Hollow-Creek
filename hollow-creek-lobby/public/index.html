@@ -2529,13 +2529,55 @@ body.big-chat .lobby-chat-log .chatline .line, body.big-chat .lobby-chat-log .ch
 .howto-full p{font-size:13px !important; line-height:1.55 !important;}
 .howto-full ul{margin:6px 0 0 16px; padding:0; font-size:12.5px; color:var(--parchment-dim); line-height:1.45;}
 .howtocard > div:last-child{min-width:0;}
+/* ---- Profile screen -------------------------------------------------------
+   Two columns on a wide screen, one on a narrow one, inside a centred card so it
+   no longer hugs the left edge with half the screen empty. Every track is
+   minmax(0,...) and every picker has min-width:0: without that the portrait grid
+   refuses to shrink, the page ends up wider than the phone, and the browser zooms
+   out so the whole thing can be panned around. */
+#panel-profile{max-width:1060px; margin:0 auto;}
+.profile-intro{font-size:13.5px; color:var(--parchment-dim); line-height:1.6; margin:0 0 20px; max-width:70ch;}
+.profile-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:22px 36px; align-items:start;}
+.profile-col{min-width:0; display:flex; flex-direction:column; gap:20px;}
+.profile-field{min-width:0;}
+.profile-label{font-family:var(--font-type); font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--gold); margin:0 0 7px;}
+.profile-label small{font-family:var(--font-type); font-size:11px; letter-spacing:0; text-transform:none; color:var(--parchment-dim); margin-left:6px;}
+.profile-hint{font-size:12px; color:var(--parchment-dim); line-height:1.5; margin:7px 0 0;}
+.profile-hint-top{margin:0 0 10px;}
+.profile-input{width:100%; box-sizing:border-box; background:var(--panel-2); border:1px solid var(--gold-dim); border-radius:5px; padding:10px 12px; font-family:var(--font-body); font-size:15px; color:var(--parchment);}
+.profile-input:focus{outline:none; border-color:var(--gold-bright);}
+.profile-extra{border-top:1px solid var(--line); padding-top:12px;}
+.profile-extra summary{cursor:pointer; font-family:var(--font-type); font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--parchment-dim);}
+.profile-extra summary:hover{color:var(--gold);}
+.profile-extra .profile-input{margin-top:10px;}
+.profile-portrait-row{display:flex; align-items:flex-start; gap:14px;}
+.profile-portrait-row .avatar-picker{flex:1 1 auto; min-width:0;}
+.profile-portrait-preview{flex:0 0 auto; text-align:center;}
+.profile-portrait-preview .avatar{width:56px; height:56px; margin:0 auto;}
+.profile-preview-cap{font-family:var(--font-type); font-size:10.5px; letter-spacing:0.5px; text-transform:uppercase; color:var(--parchment-dim); margin:5px 0 0;}
+.profile-actions{display:flex; flex-wrap:wrap; align-items:center; gap:10px 12px; margin-top:26px; padding-top:18px; border-top:1px solid var(--line);}
+.profile-actions .msg{margin:0;}
+#profile-preview{max-width:100%;}
+#profile-score-stats{max-width:100%;}
+@media (max-width:860px){
+  .profile-grid{grid-template-columns:minmax(0,1fr); gap:20px;}
+  #panel-profile{max-width:none;}
+  .profile-intro{margin-bottom:16px;}
+  .profile-actions .btn{flex:1 1 auto;}
+  /* the preview moves above the grid so the portraits get the full width instead of three cramped columns */
+  .profile-portrait-row{flex-direction:column-reverse; align-items:stretch; gap:12px;}
+  .profile-portrait-preview{display:flex; align-items:center; gap:10px; text-align:left;}
+  .profile-portrait-preview .avatar{margin:0;}
+  .profile-preview-cap{margin:0;}
+}
 .profile-swatches{display:flex; flex-wrap:wrap; gap:10px;}
 .profile-swatch{width:36px; height:36px; border-radius:50%; cursor:pointer; border:2px solid transparent; transition:border-color .15s, transform .15s;}
 .profile-swatch:hover{transform:scale(1.08);}
 .profile-swatch.selected{border-color:var(--gold-bright); box-shadow:0 0 0 2px var(--ink), 0 0 0 3px var(--gold-bright);}
 .avatar-img{overflow:hidden;}
 .avatar-img img{width:100%; height:100%; object-fit:cover; display:block; filter:grayscale(35%) sepia(12%);}
-.avatar-picker{display:grid; grid-template-columns:repeat(auto-fill,minmax(64px,1fr)); gap:10px; max-width:520px;}
+.avatar-picker{display:grid; grid-template-columns:repeat(auto-fill,minmax(58px,1fr)); gap:10px; width:100%; min-width:0; max-width:100%;}
+.avatar-picker-item{justify-self:center;}
 .avatar-picker-item{position:relative; width:64px; height:64px; border-radius:50%; overflow:hidden; cursor:pointer; border:2px solid transparent; transition:border-color .15s, transform .15s;}
 .avatar-picker-item:hover{transform:scale(1.06);}
 .avatar-picker-item img{width:100%; height:100%; object-fit:cover; display:block; filter:grayscale(35%) sepia(12%);}
@@ -3611,44 +3653,64 @@ body.big-chat .lobby-chat-log .chatline .line, body.big-chat .lobby-chat-log .ch
 <div class="folder" id="profile-folder" style="display:none;">
   <div id="panel-profile">
     <h2 class="sec">Your profile</h2>
-    <p style="font-size:13px; color:var(--parchment-dim); line-height:1.6; margin:0 0 16px;">This is how you'll show up to yourself in the roster, chat, and votes &mdash; other players never see this, since it's your own local view of the game.</p>
+    <p class="profile-intro">How you show up to yourself in the roster, chat and votes. Only the game portrait is seen by anyone else.</p>
 
-    <p style="font-family:var(--font-type); font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--gold); margin:0 0 6px;">Display name</p>
-    <input type="text" id="profile-username-input" maxlength="14" placeholder="Your name" style="width:100%; max-width:320px; background:var(--panel-2); border:1px solid var(--gold-dim); border-radius:5px; padding:9px 11px; font-family:var(--font-body); font-size:14px; color:var(--parchment); margin-bottom:4px;">
-    <p style="font-size:12px; color:var(--parchment-dim); margin:0 0 12px;">Up to 14 characters &mdash; that's what fits on your tile in the player grid.</p>
+    <div class="profile-grid">
+      <section class="profile-col">
+        <div class="profile-field">
+          <p class="profile-label">Display name</p>
+          <input type="text" id="profile-username-input" class="profile-input" maxlength="14" placeholder="Your name">
+          <p class="profile-hint">Up to 14 characters &mdash; that's what fits on your tile in the player grid.</p>
+        </div>
 
-    <p style="font-family:var(--font-type); font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--gold); margin:0 0 6px;">Special name code <span style="color:var(--parchment-dim); text-transform:none; letter-spacing:0;">(optional)</span></p>
-    <input type="password" id="profile-owner-code" maxlength="128" autocomplete="off" placeholder="Code for a reserved name" style="width:100%; max-width:320px; background:var(--panel-2); border:1px solid var(--gold-dim); border-radius:5px; padding:9px 11px; font-family:var(--font-body); font-size:14px; color:var(--parchment); margin-bottom:4px;">
-    <p style="font-size:12px; color:var(--parchment-dim); line-height:1.5; margin:0 0 20px; max-width:320px;">Only needed for a reserved name, like the owner's. Saved on this device only; leave it blank otherwise.</p>
+        <div class="profile-field">
+          <p class="profile-label">Avatar colour</p>
+          <div class="profile-swatches" id="profile-swatches"></div>
+        </div>
 
-    <p style="font-family:var(--font-type); font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--gold); margin:0 0 8px;">Avatar color</p>
-    <div class="profile-swatches" id="profile-swatches"></div>
+        <div class="profile-field">
+          <p class="profile-label">How your chat looks</p>
+          <div class="chatline chatline-you" id="profile-preview"></div>
+        </div>
 
-    <p style="font-family:var(--font-type); font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--gold); margin:20px 0 8px;">Profile picture</p>
-    <div class="avatar-picker" id="avatar-picker"></div>
+        <div class="profile-field">
+          <p class="profile-label">Your multiplayer stats</p>
+          <div class="end-stats-grid" id="profile-score-stats"></div>
+        </div>
 
-    <p style="font-family:var(--font-type); font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--gold); margin:20px 0 8px;">Game portrait <span style="text-transform:none; letter-spacing:0; color:var(--parchment-dim); font-weight:400;">(shown in every game)</span></p>
-    <p style="font-family:var(--font-type); font-size:12px; color:var(--parchment-dim); margin:0 0 8px; max-width:420px;">This shadowed portrait is how other players see you on the town board and in their notebooks, so your face stays hidden while you stay recognizable. Leave it on the question mark and you are dealt an unused portrait at the start of each game. Everyone in a game always gets a different one.</p>
-    <div style="display:flex; align-items:center; gap:14px;">
-      <div class="avatar-picker" id="game-icon-picker" style="flex:1;"></div>
-      <div style="flex-shrink:0; text-align:center;">
-        <div class="avatar avatar-img" id="game-icon-preview" style="width:56px; height:56px; margin:0 auto;"></div>
-        <p style="font-family:var(--font-type); font-size:10.5px; letter-spacing:0.5px; text-transform:uppercase; color:var(--parchment-dim); margin:4px 0 0;">Preview</p>
-      </div>
+        <details class="profile-extra">
+          <summary>Special name code</summary>
+          <input type="password" id="profile-owner-code" class="profile-input" maxlength="128" autocomplete="off" placeholder="Code for a reserved name">
+          <p class="profile-hint">Only needed for a reserved name, like the owner's. Saved on this device only; leave it blank otherwise.</p>
+        </details>
+      </section>
+
+      <section class="profile-col">
+        <div class="profile-field">
+          <p class="profile-label">Profile picture <small>only you see this</small></p>
+          <div class="avatar-picker profile-pickerbox" id="avatar-picker"></div>
+        </div>
+
+        <div class="profile-field">
+          <p class="profile-label">Game portrait <small>shown in every game</small></p>
+          <p class="profile-hint profile-hint-top">This shadowed portrait is how other players see you on the town board and in their notebooks, so your face stays hidden while you stay recognisable. Leave it on the question mark and you are dealt an unused portrait at the start of each game.</p>
+          <div class="profile-portrait-row">
+            <div class="avatar-picker profile-pickerbox" id="game-icon-picker"></div>
+            <div class="profile-portrait-preview">
+              <div class="avatar avatar-img" id="game-icon-preview"></div>
+              <p class="profile-preview-cap">Preview</p>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <p style="font-family:var(--font-type); font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--gold); margin:20px 0 8px;">Preview</p>
-    <div class="chatline chatline-you" id="profile-preview" style="max-width:320px;"></div>
-
-    <p style="font-family:var(--font-type); font-size:12px; letter-spacing:1px; text-transform:uppercase; color:var(--gold); margin:20px 0 8px;">Your multiplayer stats</p>
-    <div class="end-stats-grid" id="profile-score-stats" style="max-width:320px;"></div>
-
-    <div style="margin-top:22px; display:flex; gap:10px;">
+    <div class="profile-actions">
       <button class="btn" id="profile-save-btn">Save profile</button>
       <button class="btn ghost" id="profile-back-btn">Back to town</button>
-    </div>
-    <p class="msg err" id="profile-name-error" style="display:none;"></p>
+      <p class="msg err" id="profile-name-error" style="display:none;"></p>
       <p class="msg ok" id="profile-saved-msg" style="display:none;">Saved.</p>
+    </div>
   </div>
 </div>
 
@@ -5062,10 +5124,16 @@ var SoundFX = (function(){
   // A wooden clock "tock": a dry click over a short, soft, low-ish knock.
   // A clock tick is a very short, sharp transient with a metallic resonance behind it - not a tone and
   // not a hiss. f sets that resonance, and the tick/tock pair differ by pitching it high then low.
-  function tock(c, start, f, peak){
-    noiseBurst(c, start, 0.004, 'highpass', 2600, 0, 0.7, peak, 0.0004);          // the escapement letting go
-    noiseBurst(c, start, 0.03, 'bandpass', f, 0, 11, peak * 0.95, 0.0006);        // the metal ringing after it
-    noiseBurst(c, start + 0.001, 0.05, 'lowpass', 520, 0, 0.8, peak * 0.28, 0.001); // the wooden case under it
+  // A big longcase clock in a quiet room. What makes it sound large is the CASE: a low wooden box
+  // ringing on for a fifth of a second under the escapement's click, with one early reflection off the
+  // walls behind it. The click alone, which is all this used to be, just reads as a tap.
+  // body = the case's pitch (the tick sits higher than the tock), click = the brightness of the escapement.
+  function tock(c, start, body, click, peak){
+    noiseBurst(c, start, 0.006, 'highpass', 3000, 0, 0.7, peak * 0.5, 0.0004);        // the escapement letting go
+    noiseBurst(c, start, 0.022, 'bandpass', click, 0, 9, peak * 0.45, 0.0006);        // the little metal ring on it
+    tone(c, body, start, 0.17, 'sine', peak * 0.95, body * 0.7);                      // the case, sagging as it rings out
+    noiseBurst(c, start, 0.15, 'bandpass', body * 1.7, 0, 3.5, peak * 0.42, 0.0012);  // the wood around that note
+    noiseBurst(c, start + 0.036, 0.13, 'bandpass', body * 1.5, 0, 3, peak * 0.13, 0.005); // the room answering back
   }
   function safe(fn){
     if(muted) return;
@@ -5135,7 +5203,7 @@ var SoundFX = (function(){
       // tick, tock - the second of each pair sits a little lower, like a real pendulum
       var low = (tickBeat % 2) === 1;
       var vol = Math.min(0.5, TICK_BASE_VOL * ambienceVolume * (1 + tickUrgency * 0.45));
-      tock(c, tickNextAt, low ? 2050 : 3100, vol);   // tock is the lower of the pair
+      tock(c, tickNextAt, low ? 196 : 272, low ? 1950 : 2550, vol);   // tock is the lower, heavier half of the pair
       tickBeat++;
       tickNextAt += tickPeriod();
     }

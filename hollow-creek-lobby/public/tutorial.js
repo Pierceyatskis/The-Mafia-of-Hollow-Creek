@@ -195,12 +195,27 @@
   }
   function overlapArea(ax, ay, aw, ah, bx, by, bw, bh){ var w = Math.min(ax + aw, bx + bw) - Math.max(ax, bx), h = Math.min(ay + ah, by + bh) - Math.max(ay, by); return w > 0 && h > 0 ? w * h : 0; }
   function clampXY(c, x, y){ var W = window.innerWidth, H = window.innerHeight; return [Math.max(10, Math.min(W - c.offsetWidth - 10, x)), Math.max(10, Math.min(H - c.offsetHeight - 10, y))]; }
+  // Where the card is sitting right now, so it can be weighed against the alternatives.
+  function currentCand(){
+    var c = el.card;
+    if(!c.style.left || c.classList.contains('centered')) return null;
+    var x = parseFloat(c.style.left), y = parseFloat(c.style.top);
+    if(isNaN(x) || isNaN(y)) return null;
+    var arrow = ['arrow-l', 'arrow-r', 'arrow-t', 'arrow-b'].filter(function(a){ return c.classList.contains(a); })[0] || null;
+    return { x:x, y:y, arrow:arrow, stay:true };
+  }
+  // How much better a different spot has to be before the card is worth moving. Placement re-runs every
+  // 400 ms, and while a reveal screen animates (the night victim zooming in) the costs behind it shift
+  // from tick to tick - without this the card flips between two corners, which is the flicker you see.
+  var STICK = 2600;
   // pick the best of: beside the target (with an arrow), or one of the screen's edges/corners - least overlap with the target, then with the game's buttons
   function bestSpot(cands, ring, useCover, only){
     var c = el.card, cw = c.offsetWidth, ch = c.offsetHeight, best = null;
-    cands.forEach(function(k, idx){
+    var here = currentCand();
+    (here ? cands.concat([here]) : cands).forEach(function(k, idx){
       var p = clampXY(c, k.x, k.y);
       var cost = (ring ? overlapArea(p[0], p[1], cw, ch, ring.l, ring.t, ring.r - ring.l, ring.b - ring.t) * 3 : 0) + (useCover ? coverCost(p[0], p[1], cw, ch, only) * 400 : 0) + idx;
+      if(k.stay) cost -= STICK;                        // staying put beats a marginally better corner
       if(!best || cost < best.cost) best = { cost:cost, x:p[0], y:p[1], arrow:k.arrow };
     });
     return best;
@@ -210,8 +225,32 @@
     return [{ x:(W - cw) / 2, y:H - ch - 22 }, { x:(W - cw) / 2, y:g }, { x:g, y:H - ch - g }, { x:W - cw - g, y:H - ch - g }, { x:g, y:g }, { x:W - cw - g, y:g },
       { x:g, y:(H - ch) / 2 }, { x:W - cw - g, y:(H - ch) / 2 }];
   }
+  // The game's own full-screen moments (the role reveal, the night victim zooming in, a death or silence
+  // notice). While one of these is playing the layout underneath keeps changing, so the card must not
+  // chase it around - it stays exactly where it was until the reveal is done.
+  var REVEALS = ['death-screen', 'silence-screen', 'nightkill-screen', 'victory-screen', 'role-reveal-screen',
+                 'detective-reveal-modal', 'consigliere-reveal-modal', 'mortician-reveal-modal', 'cult-convert-modal'];
+  function revealOnScreen(){
+    for(var i = 0; i < REVEALS.length; i++){
+      var e = document.getElementById(REVEALS[i]);
+      if(!e) continue;
+      var cs = getComputedStyle(e);
+      if(cs.display !== 'none' && cs.visibility !== 'hidden') return true;
+    }
+    return false;
+  }
+  // A second guard against the same flicker: once the card has moved it holds that spot briefly, so two
+  // ticks in a row can never drag it back and forth. A new step always places straight away.
+  var lastSpot = null, spotLockUntil = 0, spotStep = -1;
   function applySpot(s){
-    var c = el.card; c.classList.remove('centered', 'arrow-l', 'arrow-r', 'arrow-t', 'arrow-b'); if(s.arrow) c.classList.add(s.arrow);
+    var c = el.card, now = Date.now();
+    if(spotStep !== T.idx){ spotStep = T.idx; spotLockUntil = 0; lastSpot = null; }
+    var moving = !lastSpot || Math.abs(lastSpot.x - s.x) > 2 || Math.abs(lastSpot.y - s.y) > 2 || lastSpot.arrow !== s.arrow;
+    if(moving && lastSpot && revealOnScreen()) s = lastSpot;         // a reveal is playing: do not move at all
+    else if(moving && lastSpot && now < spotLockUntil) s = lastSpot; // too soon after the last move: stay where you are
+    else if(moving) spotLockUntil = now + 700;
+    lastSpot = { x:s.x, y:s.y, arrow:s.arrow || null };
+    c.classList.remove('centered', 'arrow-l', 'arrow-r', 'arrow-t', 'arrow-b'); if(s.arrow) c.classList.add(s.arrow);
     c.style.left = s.x + 'px'; c.style.top = s.y + 'px';
   }
   function dock(){
