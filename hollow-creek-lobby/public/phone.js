@@ -74,12 +74,16 @@
     document.body.classList.toggle('ph-day', canvas.classList.contains('bg-day'));
     document.body.classList.toggle('ph-night', canvas.classList.contains('bg-night'));
     var r = region(canvas);
-    var availH = h - TOP - BOT;
+    // TOP/BOT are the bars' nominal heights, but on a notched phone they also cover the safe-area
+    // insets, so measure what they really occupy rather than assuming - otherwise the top of the
+    // board hides behind the notch and its foot behind the home indicator.
+    var topH = (P.top && P.top.offsetHeight) || TOP, botH = (P.bar && P.bar.offsetHeight) || BOT;
+    var availH = h - topH - botH;
     var s = Math.min(w / r.w, availH / r.h);
     var cx = r.x + r.w / 2, cy = r.y + r.h / 2;
     // the canvas sits centred in the viewport; shift so the region's centre lands in the middle of the free area
     var tx = -s * (cx - 960);
-    var ty = (TOP - BOT) / 2 - s * (cy - 540);
+    var ty = (topH - botH) / 2 - s * (cy - 540);
     canvas.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + s.toFixed(4) + ')';
     canvas.style.clipPath = 'inset(' + Math.max(0, r.y) + 'px ' + Math.max(0, 1920 - r.x - r.w) + 'px ' + Math.max(0, 1080 - r.y - r.h) + 'px ' + Math.max(0, r.x) + 'px)';
     renderChrome(!canvas.classList.contains('bg-end'));

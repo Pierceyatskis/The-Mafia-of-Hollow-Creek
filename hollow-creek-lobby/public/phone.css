@@ -1,6 +1,6 @@
 /* Phone mode (see phone.js). Everything here is gated on body.phone so desktop is untouched. */
 #phone-topbar, #phone-tabbar, #phone-menu{display:none;}
-body.phone #phone-topbar{position:fixed; left:0; right:0; top:0; height:40px; z-index:260; align-items:center; justify-content:space-between; gap:8px; padding:0 8px; box-sizing:border-box; background:linear-gradient(#1b130c,#0d0805); border-bottom:1px solid #6b4a20; box-shadow:0 2px 8px rgba(0,0,0,0.6); font-family:var(--font-type); color:#e8d5a0;}
+body.phone #phone-topbar{position:fixed; left:0; right:0; top:0; height:calc(40px + env(safe-area-inset-top)); padding-top:env(safe-area-inset-top); z-index:260; align-items:center; justify-content:space-between; gap:8px; padding:0 8px; box-sizing:border-box; background:linear-gradient(#1b130c,#0d0805); border-bottom:1px solid #6b4a20; box-shadow:0 2px 8px rgba(0,0,0,0.6); font-family:var(--font-type); color:#e8d5a0;}
 body.phone #phone-topbar button{height:30px; min-width:34px; padding:0 10px; color:#f0d9a0; font-family:var(--font-ornate); font-weight:700; font-size:13px; letter-spacing:.4px; background:linear-gradient(#3a2a1a,#1f140b); border:1px solid #d9a441; border-radius:5px;}
 body.phone #phone-role{max-width:44%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 body.phone #phone-phase{flex:1; min-width:0; display:flex; align-items:center; justify-content:center; gap:8px; font-size:12px; letter-spacing:.8px; text-transform:uppercase; white-space:nowrap;}
@@ -154,6 +154,10 @@ body.phone .vote-reveal-voter-name{font-size:13px;}
 body.phone .role-card-modal-content{max-width:94vw; max-height:84dvh; overflow-y:auto;}
 body.phone .case-log-modal-content{max-height:84dvh;}
 body.phone #canvas-outer.game-mode{background:#0d0805 radial-gradient(ellipse at 50% 40%, #2a1d12 0%, #0d0805 70%);}
+/* The end page's Skip/Close bar floats over the scroll, and on a narrow screen the text passing
+   beneath it collided with the buttons. A deeper, more opaque fade gives them something to sit on. */
+body.phone #eg-topbar{padding:10px 0 22px; background:linear-gradient(rgba(8,6,4,0.96) 55%, rgba(8,6,4,0.72) 78%, rgba(8,6,4,0));}
+
 /* The end-of-game page scrolls on a phone instead of being locked to one screen - see phone.js. */
 body.phone.ph-end #canvas-outer.game-mode{position:static; inset:auto; display:block; overflow:visible; background:none;}
 body.phone.ph-end #design-canvas.bg-end{width:100%; min-height:100vh; height:auto; transform:none !important;}
@@ -163,8 +167,8 @@ body.phone.ph-end #design-canvas.bg-end #panel-end{width:auto; max-width:100%;}
 /* The lobby is a long scroll on a phone - roster, chat, then every rule - and "Start game" sits at the
    very bottom of it. The host should not have to scroll the whole page to begin, so it rides along the
    foot of the screen, with room left under the rules so it never covers the last of them. */
-body.phone #panel-lobby #setup-start-btn{position:fixed; left:12px; right:12px; bottom:12px; width:auto; z-index:60; box-shadow:0 8px 22px rgba(0,0,0,0.65);}
-body.phone #panel-lobby{padding-bottom:92px;}
+body.phone #panel-lobby #setup-start-btn{position:fixed; left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); width:auto; z-index:60; box-shadow:0 8px 22px rgba(0,0,0,0.65);}
+body.phone #panel-lobby{padding-bottom:calc(92px + env(safe-area-inset-bottom));}
 
 /* The board's panels are nearly square and a phone screen is twice as tall as it is wide, so a strip
    is always left above and below whichever panel the camera is on. Fill it with the scene's own
