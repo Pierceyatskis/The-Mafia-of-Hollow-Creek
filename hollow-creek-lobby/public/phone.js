@@ -53,7 +53,20 @@
     var w = window.innerWidth, h = window.innerHeight;
     var inGame = canvas.classList.contains('game-mode');
     document.body.classList.toggle('phone', true);
-    if(!inGame){ canvas.style.transform = 'none'; canvas.style.clipPath = ''; renderChrome(false); return; }
+    if(!inGame){ canvas.style.transform = 'none'; canvas.style.clipPath = ''; renderChrome(false); document.body.classList.remove('ph-end', 'ph-day', 'ph-night'); return; }
+    // The end-of-game board is the one screen with no camera to point: it is a full-width page of
+    // scores, awards and the round-by-round account, and squeezing all 1920x1080 of it onto a phone
+    // left a 219px letterbox of unreadable text. Here it stops being a painting and becomes an
+    // ordinary scrolling page, the way the lobby already is.
+    if(canvas.classList.contains('bg-end')){
+      canvas.style.transform = 'none';
+      canvas.style.clipPath = '';
+      document.body.classList.add('ph-end');
+      document.body.classList.remove('ph-day', 'ph-night');
+      renderChrome(false);
+      return;
+    }
+    document.body.classList.remove('ph-end');
     if(!isFamilyNight()) P.nightTab = 'night';
     document.body.classList.toggle('fam-tab', inFamilyTab());
     // the strips above and below the camera take the scene's own backdrop, so the letterboxing a
@@ -211,7 +224,7 @@
     if(key !== lastPhase){ lastPhase = key; if(/^day-discuss|^day-vote/.test(key)) { P.tab = 'hall'; if(typeof updateCanvasScale === 'function') updateCanvasScale(); } }
     // the canvas flips night <-> day a moment AFTER the phase changes (behind the phase-transition screen), so re-fit when it actually does:
     // otherwise the tab bar and the visible region stay on the night layout for the whole first part of the day
-    var bgNow = (function(){ var cv = document.getElementById('design-canvas'); return !cv ? '' : cv.classList.contains('bg-day') ? 'day' : cv.classList.contains('bg-night') ? 'night' : 'other'; })();
+    var bgNow = (function(){ var cv = document.getElementById('design-canvas'); return !cv ? '' : cv.classList.contains('bg-day') ? 'day' : cv.classList.contains('bg-night') ? 'night' : cv.classList.contains('bg-end') ? 'end' : 'other'; })();
     if(bgNow !== tick._bg){ tick._bg = bgNow; if(bgNow === 'day') P.tab = 'hall'; if(typeof updateCanvasScale === 'function') updateCanvasScale(); }
     // the night card changes height as the picker opens/closes
     var canvas = document.getElementById('design-canvas');

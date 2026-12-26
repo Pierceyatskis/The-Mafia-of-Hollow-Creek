@@ -154,6 +154,12 @@ body.phone .vote-reveal-voter-name{font-size:13px;}
 body.phone .role-card-modal-content{max-width:94vw; max-height:84dvh; overflow-y:auto;}
 body.phone .case-log-modal-content{max-height:84dvh;}
 body.phone #canvas-outer.game-mode{background:#0d0805 radial-gradient(ellipse at 50% 40%, #2a1d12 0%, #0d0805 70%);}
+/* The end-of-game page scrolls on a phone instead of being locked to one screen - see phone.js. */
+body.phone.ph-end #canvas-outer.game-mode{position:static; inset:auto; display:block; overflow:visible; background:none;}
+body.phone.ph-end #design-canvas.bg-end{width:100%; min-height:100vh; height:auto; transform:none !important;}
+body.phone.ph-end #design-canvas.bg-end #game-folder{margin:0; width:auto; max-width:100%; padding:10px 10px 28px; background:rgba(10,8,6,0.55);}
+body.phone.ph-end #design-canvas.bg-end #panel-end{width:auto; max-width:100%;}
+
 /* The lobby is a long scroll on a phone - roster, chat, then every rule - and "Start game" sits at the
    very bottom of it. The host should not have to scroll the whole page to begin, so it rides along the
    foot of the screen, with room left under the rules so it never covers the last of them. */
