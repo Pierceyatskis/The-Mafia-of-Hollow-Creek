@@ -406,6 +406,20 @@ body.force-reduced-motion .daylayout-roster-tile.qv-target{animation:none; box-s
    way to the same nine-sliced panel every window uses, which stretches cleanly,
    and the column runs nearly the full height of the board. The message list is
    already flex:1, so all the new room goes to the messages. */
+/* The Town roster gets the same treatment as Town Talk: the fixed frame art steps aside for the
+   nine-sliced panel, which stretches, and the grid runs three by three down the taller screen. */
+/* A finger needs a bigger mark than a cursor: the arm-the-vote button is a thumb-sized bar here. */
+body.phone #design-canvas.bg-day #day-quick-vote-btn{left:1050px; top:786px; width:228px; height:80px; font-size:22px; line-height:76px; letter-spacing:1px;}
+body.phone #design-canvas.bg-day #daylayout-roster-frame{display:none;}
+body.phone #design-canvas.bg-day #daylayout-roster-title{top:150px; height:70px; font-size:30px;}
+body.phone #design-canvas.bg-day #daylayout-roster-grid{
+  left:10px; top:232px; width:620px; height:750px; padding:22px 20px; box-sizing:border-box;
+  grid-template-columns:repeat(3, 140px); grid-template-rows:repeat(3, 210px);
+  justify-content:space-between; align-content:space-between;
+  border:28px solid transparent; border-image:url('assets/ui/night-panel.webp') 96 / 28px stretch;
+  background-color:rgba(20,15,11,0.9);
+}
+body.phone #design-canvas.bg-day #daylayout-roster-nav{top:996px;}
 body.phone #design-canvas.bg-day #daylayout-chat-frame{display:none;}
 body.phone #design-canvas.bg-day #daylayout-chat-title{top:150px; height:70px; font-size:30px;}
 body.phone #design-canvas.bg-day #daylayout-chat-sidebar{
@@ -9916,6 +9930,9 @@ function renderHeat(heat){
 // The player grid pages through the table 6 icons at a time (3 x 2), living players
 // first so the first slide is always the people still in the game.
 var ROSTER_PAGE_SIZE = 6;
+// A phone shows the roster in a tall panel rather than the painted frame, so nine fit where six do
+// on the board - a 16-player lobby becomes two pages instead of three.
+function rosterPageSize(){ return document.body.classList.contains('phone') ? 9 : ROSTER_PAGE_SIZE; }
 var rosterPage = 0;
 var quickVoteMode = false;
 function rosterOrdered(players){
@@ -9985,7 +10002,8 @@ function fitRosterNames(){
 }
 function renderRosterGrid(view){
   var players = rosterOrdered((view && view.players) || []);
-  var pages = Math.max(1, Math.ceil(players.length / ROSTER_PAGE_SIZE));
+  var pageSize = rosterPageSize();
+  var pages = Math.max(1, Math.ceil(players.length / pageSize));
   if(rosterPage >= pages) rosterPage = pages - 1;
   if(rosterPage < 0) rosterPage = 0;
   var votedIds = {};
@@ -9998,8 +10016,8 @@ function renderRosterGrid(view){
   var iAm = view ? meFromView(view) : null;
   if(!voting || !iAm || !iAm.alive) quickVoteMode = false;
   var html = '';
-  for(var i=0;i<ROSTER_PAGE_SIZE;i++){
-    var p = players[rosterPage*ROSTER_PAGE_SIZE + i];
+  for(var i=0;i<pageSize;i++){
+    var p = players[rosterPage*pageSize + i];
     if(p){
       var frameSrc = 'assets/ui/hc-player-grid-frame-nameplate.webp';
       var deathTint = p.alive ? '' : '<div class="daylayout-roster-tile-death-tint"></div>';
@@ -10039,6 +10057,9 @@ document.getElementById('day-quick-vote-btn').addEventListener('click', function
   if(!me || !me.alive) return;
   quickVoteMode = !quickVoteMode;
   renderRosterGrid(latestView);
+  // On a phone the ballot and the faces are on different tabs, so arming the vote here would
+  // otherwise leave you looking at a cabinet with nothing to press. Go where the players are.
+  if(quickVoteMode && window.PhoneMode && window.PhoneMode.active()) window.PhoneMode.setTab('town');
 });
 // Clicking a roster card ("the game icons on the player grid") opens that
 // player's notebook page directly - your own tile still opens your role

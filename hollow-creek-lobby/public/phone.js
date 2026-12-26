@@ -23,7 +23,7 @@
 
   // ------------------------------------------------------------------ cameras
   var REGIONS = {
-    town: { x: 0,    y: 150, w: 632, h: 672 },
+    town: { x: 0,    y: 142, w: 642, h: 912 },   // tall on purpose: see the phone roster rules in index.html
     hall: { x: 624,  y: 150, w: 684, h: 810 },
     chat: { x: 1286, y: 142, w: 638, h: 912 }   // tall on purpose: see the phone chat rules in index.html
   };
