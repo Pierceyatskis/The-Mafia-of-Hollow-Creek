@@ -1014,6 +1014,32 @@ wss.on('connection', (socket) => {
       const gameIconKey = sanitizeAvatarKey(msg.gameIconKey);
 
       if (!room.started) {
+        // A lobby seat is reclaimable too. This used to fall straight through to joinRoom, which hands
+        // out a FRESH id - so a phone that dropped and came back sat down a second time next to its own
+        // stale entry, and joinRoom's duplicate-name rule renamed it "Dex 2", then "Dex 3"... Every
+        // flaky connection added another copy. Step back into the existing seat instead.
+        const prevId = String(msg.playerId || '');
+        const seat = prevId ? room.players.find(p => p.id === prevId) : null;
+        if (seat) {
+          const stale = seat.socket;
+          seat.socket = socket;
+          seat.avatarKey = avatarKey; seat.color = color; seat.gameIconKey = gameIconKey;
+          if (stale && stale !== socket) {
+            // the old connection loses the seat first, so its close handler can't take the new one with it
+            stale.roomCode = null; stale.playerId = null;
+            if (stale.readyState === WebSocket.OPEN) { try { stale.close(); } catch (e) {} }
+          }
+          socket.roomCode = code;
+          socket.playerId = prevId;
+          socket.pendingShame = null;
+          if (isOwnerIdentity(seat.name, socket.ownerKey)) room.ownerIds.add(prevId);
+          socket.send(JSON.stringify({ type: 'joined', roomCode: code, playerId: prevId }));
+          socket.send(JSON.stringify({ type: 'lobbyChatLog', entries: room.lobbyChat }));
+          if (room.draftConfig) socket.send(JSON.stringify(Object.assign({ type: 'configUpdate' }, room.draftConfig)));
+          broadcastRoster(code);
+          console.log(`${seat.name} stepped back into their lobby seat in room ${code}`);
+          return;
+        }
         if (room.players.length >= G.MAX_PLAYERS) {
           socket.send(JSON.stringify({ type: 'rejoinFailed', message: 'That room is full.' }));
           return;

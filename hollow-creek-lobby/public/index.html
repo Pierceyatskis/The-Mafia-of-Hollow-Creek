@@ -4372,6 +4372,7 @@ var myPlayerId = null;
 var myRoomCode = null;
 var amHost = false;
 var latestView = null;
+var beatShownFor = null;   // which full-screen beat (victory / night N / day N) has already played, so broadcasts never replay it
 var previousView = null;
 var phaseEndsAt = null;
 var pendingNightAction = {};
@@ -4601,6 +4602,7 @@ function handleServerMessage(msg){
     deadNoticeDismissed = false;
     multiplayerWhisperLog = [];
     renderLynchReveal._key = null;
+    beatShownFor = null;
     saveActiveSession();
     var codeEl = document.getElementById('mp-room-code');
     if(codeEl) codeEl.textContent = '· '+myRoomCode;
@@ -4654,7 +4656,7 @@ function handleServerMessage(msg){
     // lobby, with last game's presets carried over for the host.
     latestView = null; previousView = null;
     latestRoundScore = null; pendingReplyTo = null; activeWhisperTargetId = null; deadNoticeDismissed = false; multiplayerWhisperLog = [];
-    renderLynchReveal._key = null;
+    renderLynchReveal._key = null; beatShownFor = null;
     if(msg.config){
       GAME_CONFIG.playerCount = msg.config.playerCount;
       GAME_CONFIG.mafiaCount = msg.config.mafiaCount;
@@ -10275,8 +10277,19 @@ function renderFromServerView(view){
     // outdated phase; latestView is kept current the instant every new
     // gameState lands, regardless of when any pending modal gets dismissed.
     var cur = latestView;
+    // The server broadcasts a fresh game state on all sorts of events - someone locking in a night
+    // action, a mute, a letter, a reconnect - and every one of them lands here. The full-screen beats
+    // (the victory screen, the night curtain, the role reveal) must play ONCE per phase, not on every
+    // broadcast, or they restart over and over while the night runs: the repeating role reveal.
+    // Only the beat is gated; the panels underneath still re-render on every update as before.
     if(cur.gameOver){
-      showVictoryScreen(cur.winner, function(){ renderEnd(cur); switchPanel('end'); });
+      if(beatShownFor !== 'end'){
+        beatShownFor = 'end';
+        showVictoryScreen(cur.winner, function(){ renderEnd(cur); switchPanel('end'); });
+      } else {
+        renderEnd(cur);
+        if(document.getElementById('victory-screen').style.display !== 'block') switchPanel('end');
+      }
       return;
     }
     if(cur.phase==='night'){
@@ -10284,17 +10297,27 @@ function renderFromServerView(view){
       // that consistency is the point, so it reads as a ritual rather than
       // a one-off flourish. Night 1 additionally chains into the role
       // reveal afterward; later nights go straight into the action screen.
-      showPhaseTransition('night', cur.night, function(){
-        if(cur.night===1){
-          showRoleRevealScreen(function(){ switchPanel('night'); renderNightAction(); });
-        } else {
-          switchPanel('night');
-          renderNightAction();
-        }
-      });
+      var nightBeat = 'night:' + cur.night;
+      if(beatShownFor !== nightBeat){
+        beatShownFor = nightBeat;
+        showPhaseTransition('night', cur.night, function(){
+          if(cur.night===1){
+            showRoleRevealScreen(function(){ switchPanel('night'); renderNightAction(); });
+          } else {
+            switchPanel('night');
+            renderNightAction();
+          }
+        });
+      } else if(document.getElementById('role-reveal-screen').style.display !== 'block' &&
+                document.getElementById('phase-transition-screen').style.display !== 'flex'){
+        // already into this night: keep the action screen current without replaying anything
+        switchPanel('night');
+        renderNightAction();
+      }
     } else {
       unlockTownBoard();
-      if(justLeftNight){
+      if(justLeftNight && beatShownFor !== 'day:' + cur.night){
+        beatShownFor = 'day:' + cur.night;
         showPhaseTransition('day', cur.night, function(){
           switchPanel('day');
           renderDayPanel();

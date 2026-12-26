@@ -976,6 +976,37 @@ async function testLanguageAndFlooding() {
   [host, guest, spammer].forEach(p => { try { p.ws.close(); } catch (e) {} });
 }
 
+async function testLobbyReconnect() {
+  // A phone that drops and comes back must step into its OWN lobby seat. Before this, a rejoin before
+  // the game started fell through to a plain join: a fresh id beside the stale entry, renamed "Dex 2",
+  // and every flaky connection added another copy until the lobby was full of one player.
+  const host = await createRoom('ReHost');
+  const dex = await joinRoom(host.roomCode, 'Dex');
+  const rosterOf = (p) => once(p.ws, m => m.type === 'roster', 2000);
+
+  let names = (await (async () => { const r = rosterOf(host); send(dex.ws, { type: 'chat', text: 'hi' }); 
+    try { return await r; } catch (e) { return null; } })());
+  // reconnect five times over, exactly as a phone on a bad connection would
+  let last = dex;
+  for (let i = 0; i < 5; i++) {
+    const ws = await connect();
+    const rost = once(host.ws, m => m.type === 'roster', 3000);
+    send(ws, { type: 'rejoin', roomCode: host.roomCode, playerId: last.playerId, name: 'Dex' });
+    const got = await once(ws, m => m.type === 'joined' || m.type === 'rejoinFailed' || m.type === 'error', 3000);
+    assert(got.type === 'joined', 'Lobby reconnect: stepping back into a lobby seat is accepted (got ' + got.type + ')');
+    assert(got.playerId === last.playerId, 'Lobby reconnect: the player keeps the same seat id, not a new one');
+    names = await rost;
+    last = { ws, playerId: got.playerId };
+  }
+  const list = names.players.map(p => p.name);
+  assert(list.length === 2, 'Lobby reconnect: five reconnects leave two players in the room, not eight (got ' + list.join(', ') + ')');
+  assert(list.filter(n => /^Dex/.test(n)).length === 1, 'Lobby reconnect: the name is never duplicated as "Dex 2", "Dex 3"...');
+  assert(list.indexOf('Dex') !== -1, 'Lobby reconnect: they keep their own name');
+  try { host.ws.close(); } catch (e) {}
+  try { last.ws.close(); } catch (e) {}
+  try { dex.ws.close(); } catch (e) {}
+}
+
 async function testMail() {
   const host = await createRoom('MailHost');
   const players = [host];
@@ -1143,6 +1174,7 @@ async function main() {
   await testLanguageAndFlooding();
   await testReportsAndMutes();
   await testMail();
+  await testLobbyReconnect();
   await testReportMuteInGame();
   await testStartCountdown();
   await testFamilyPicks();
