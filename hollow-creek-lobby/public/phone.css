@@ -154,6 +154,12 @@ body.phone .vote-reveal-voter-name{font-size:13px;}
 body.phone .role-card-modal-content{max-width:94vw; max-height:84dvh; overflow-y:auto;}
 body.phone .case-log-modal-content{max-height:84dvh;}
 body.phone #canvas-outer.game-mode{background:#0d0805 radial-gradient(ellipse at 50% 40%, #2a1d12 0%, #0d0805 70%);}
+/* The lobby is a long scroll on a phone - roster, chat, then every rule - and "Start game" sits at the
+   very bottom of it. The host should not have to scroll the whole page to begin, so it rides along the
+   foot of the screen, with room left under the rules so it never covers the last of them. */
+body.phone #panel-lobby #setup-start-btn{position:fixed; left:12px; right:12px; bottom:12px; width:auto; z-index:60; box-shadow:0 8px 22px rgba(0,0,0,0.65);}
+body.phone #panel-lobby{padding-bottom:92px;}
+
 /* The board's panels are nearly square and a phone screen is twice as tall as it is wide, so a strip
    is always left above and below whichever panel the camera is on. Fill it with the scene's own
    backdrop, dimmed, so it reads as the room around the panel rather than a cut-off page. */
