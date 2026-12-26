@@ -83,13 +83,21 @@
     P.menu.id = 'phone-menu';
     document.body.appendChild(P.top); document.body.appendChild(P.bar); document.body.appendChild(P.menu);
     P.top.querySelector('#phone-role').addEventListener('click', function(){ var b = document.getElementById('role-badge'); if(b) b.click(); });
-    P.top.querySelector('#phone-menu-btn').addEventListener('click', function(e){ e.stopPropagation(); P.menu.classList.toggle('open'); });
+    P.top.querySelector('#phone-menu-btn').addEventListener('click', function(e){
+      e.stopPropagation();
+      if(!P.menu.classList.contains('open')) fillMenu();
+      P.menu.classList.toggle('open');
+    });
     document.addEventListener('click', function(){ P.menu.classList.remove('open'); });
     P.menu.addEventListener('click', function(e){
       var b = e.target.closest('button'); if(!b) return; P.menu.classList.remove('open');
       var m = b.getAttribute('data-m');
       if(m === 'settings' && typeof openSettingsModal === 'function') openSettingsModal();
       else if(m === 'leave'){ var h = document.getElementById('home-nav-btn'); if(h) h.click(); }
+      else if(m === 'post' && typeof openMailModal === 'function') openMailModal();
+      else if(m === 'news'){ var w = document.getElementById('daylayout-desk-newspaper-wrap'); if(w) w.click(); }
+      else if(m === 'ghost'){ var g = document.getElementById('ghost-chat-badge'); if(g) g.click(); }
+      else if(m === 'role' && typeof openRoleCardModal === 'function') openRoleCardModal();
       else if(m === 'howto' && window.Tutorial === undefined){ /* nothing to open mid-game */ }
     });
     P.bar.addEventListener('click', function(e){
@@ -101,6 +109,30 @@
       else if(t === 'night'){ P.nightTab = 'night'; if(typeof updateCanvasScale === 'function') updateCanvasScale(); }
       else if(t === 'family'){ P.nightTab = 'family'; P.famSeen = (latestView && latestView.mafiaChatLog) ? latestView.mafiaChatLog.length : 0; if(typeof updateCanvasScale === 'function') updateCanvasScale(); }
     });
+  }
+  function meNow(){
+    if(typeof latestView === 'undefined' || !latestView || typeof myPlayerId === 'undefined') return null;
+    return latestView.players.filter(function(p){ return p.id === myPlayerId; })[0] || null;
+  }
+  // Rebuilt every time the menu opens. The mailbox, the newspaper, the role envelope and the ghost
+  // button are all painted into the 1920x1080 board, outside the slice of it a phone is looking at,
+  // so without these rows they simply cannot be reached on a phone.
+  function fillMenu(){
+    if(!P.menu) return;
+    var me = meNow(), started = !!(typeof latestView !== 'undefined' && latestView);
+    var unread = 0;
+    try{ if(typeof mailUnreadCount === 'function') unread = mailUnreadCount(); }catch(e){}
+    var rows = [];
+    if(started) rows.push(['role', 'Your role']);
+    if(started && typeof openMailModal === 'function') rows.push(['post', 'The Post' + (unread > 0 ? ' (' + unread + ')' : '')]);
+    var canvas = document.getElementById('design-canvas');
+    if(canvas && canvas.classList.contains('bg-day')) rows.push(['news', 'Newspaper']);
+    if(me && !me.alive) rows.push(['ghost', 'Ghost chat']);
+    rows.push(['settings', 'Settings']);
+    rows.push(['howto', 'How to play']);
+    P.menu.innerHTML = rows.map(function(r){
+      return '<button type="button" data-m="' + r[0] + '">' + r[1] + '</button>';
+    }).join('') + '<button type="button" data-m="leave" class="danger">Leave game</button>';
   }
   var ICONS = {
     town: '<svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm-8 9c0-4 3.6-7 8-7s8 3 8 7z"/></svg>',
