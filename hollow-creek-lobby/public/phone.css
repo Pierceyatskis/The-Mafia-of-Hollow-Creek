@@ -154,3 +154,8 @@ body.phone .vote-reveal-voter-name{font-size:13px;}
 body.phone .role-card-modal-content{max-width:94vw; max-height:84dvh; overflow-y:auto;}
 body.phone .case-log-modal-content{max-height:84dvh;}
 body.phone #canvas-outer.game-mode{background:#0d0805 radial-gradient(ellipse at 50% 40%, #2a1d12 0%, #0d0805 70%);}
+/* The board's panels are nearly square and a phone screen is twice as tall as it is wide, so a strip
+   is always left above and below whichever panel the camera is on. Fill it with the scene's own
+   backdrop, dimmed, so it reads as the room around the panel rather than a cut-off page. */
+body.phone.ph-day #canvas-outer.game-mode{background:linear-gradient(rgba(14,10,7,0.62), rgba(14,10,7,0.82)), var(--bg-day); background-size:cover; background-position:center;}
+body.phone.ph-night #canvas-outer.game-mode{background:linear-gradient(rgba(8,7,6,0.72), rgba(8,7,6,0.88)), var(--bg-night); background-size:cover; background-position:center;}

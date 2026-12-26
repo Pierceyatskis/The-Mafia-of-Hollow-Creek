@@ -397,6 +397,30 @@ body.force-reduced-motion .daylayout-roster-tile.qv-target{animation:none; box-s
 #daylayout-chat-sidebar{display:none;}
 #design-canvas.bg-day #daylayout-chat-sidebar{display:flex; position:absolute; left:1322.33px; top:252.6px; width:556.7px; height:506.04px; flex-direction:column; background-color:transparent; border:none; padding:6px 10px 10px; box-sizing:border-box; overflow:hidden; z-index:3;}
 #design-canvas.bg-day #daylayout-chat-sidebar .chat-filter-tabs{flex:0 0 auto;}
+/* ---- Town Talk on a phone -------------------------------------------------
+   The board's panels are nearly square; a phone screen is twice as tall as it
+   is wide, so pointing a camera at a square panel always leaves big black bands
+   above and below it, however it is scaled. Chat is the screen that most wants
+   the height, so on a phone it stops being a square painting and becomes a tall
+   one: the fixed frame art (an <img>, which would distort if stretched) gives
+   way to the same nine-sliced panel every window uses, which stretches cleanly,
+   and the column runs nearly the full height of the board. The message list is
+   already flex:1, so all the new room goes to the messages. */
+body.phone #design-canvas.bg-day #daylayout-chat-frame{display:none;}
+body.phone #design-canvas.bg-day #daylayout-chat-title{top:150px; height:70px; font-size:30px;}
+body.phone #design-canvas.bg-day #daylayout-chat-sidebar{
+  left:1299px; top:222px; width:603px; height:812px; padding:26px 26px 30px;
+  /* the frame only - no fill - so the interior stays dark and every existing text colour still reads */
+  border:30px solid transparent; border-image:url('assets/ui/night-panel.webp') 96 / 30px stretch;
+  background-color:rgba(20,15,11,0.9);
+}
+body.phone #design-canvas.bg-day #daylayout-chat-sidebar .chat-filter-tabs{margin-bottom:6px;}
+/* The desk props sit at the foot of the board, inside the taller phone camera, where they would be
+   half cut off. Everything they open has its own tab or menu row on a phone, so they stand down. */
+body.phone #design-canvas.bg-day #daylayout-desk-newspaper-wrap,
+body.phone #design-canvas.bg-day #daylayout-desk-casefile-wrap,
+body.phone #design-canvas.bg-day #daylayout-desk-notebook-wrap,
+body.phone #design-canvas.bg-day #daylayout-desk-gear-wrap{display:none;}
 #design-canvas.bg-day #daylayout-chat-sidebar .discussion-wrap{flex:1; min-height:0;}
 /* Keeps the message list scrollable (wheel/touch/drag all still work -
    only the visible track+thumb are hidden) rather than disabling scroll

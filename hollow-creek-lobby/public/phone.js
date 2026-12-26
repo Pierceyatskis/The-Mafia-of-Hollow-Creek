@@ -25,7 +25,7 @@
   var REGIONS = {
     town: { x: 0,    y: 150, w: 632, h: 672 },
     hall: { x: 624,  y: 150, w: 684, h: 810 },
-    chat: { x: 1290, y: 150, w: 630, h: 672 }
+    chat: { x: 1286, y: 142, w: 638, h: 912 }   // tall on purpose: see the phone chat rules in index.html
   };
   function nightRegion(){
     var f = document.getElementById('game-folder');
@@ -56,6 +56,10 @@
     if(!inGame){ canvas.style.transform = 'none'; canvas.style.clipPath = ''; renderChrome(false); return; }
     if(!isFamilyNight()) P.nightTab = 'night';
     document.body.classList.toggle('fam-tab', inFamilyTab());
+    // the strips above and below the camera take the scene's own backdrop, so the letterboxing a
+    // square panel leaves on a tall screen reads as the room around it rather than a cut-off page
+    document.body.classList.toggle('ph-day', canvas.classList.contains('bg-day'));
+    document.body.classList.toggle('ph-night', canvas.classList.contains('bg-night'));
     var r = region(canvas);
     var availH = h - TOP - BOT;
     var s = Math.min(w / r.w, availH / r.h);
